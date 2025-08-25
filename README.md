@@ -1,59 +1,74 @@
-# Turbit Systems Technical Task
+# Time-Series Data Handling and API Development
+A simple FastAPI, MongoDB backend with a React frontend to load, store, and visualize turbine time-series data.
+---
 
-This project delivers two parts with, I mainly focus on a clean React UI and a small FastAPI service backed by MongoDB.
+Step 1. Clone Repo
 
-## What I have built
+git clone https://github.com/Divyanlr/Time-Series-Data-Handling-and-API-Development----Project.git
+cd Time-Series-Data-Handling-and-API-Development----Project
+---
 
-- Docker Compose to run MongoDB locally.
-- Python ETL to fetch jsonplaceholder data and store it in MongoDB.
-- Python ETL to load both turbine CSV files into a single collection with a clear schema.
-- FastAPI with endpoints:
-  - `/stats/posts-per-user` to report how many posts each user has.
-  - `/stats/comments-per-post` to report how many comments each post has.
-  - `/turbines` to retrieve turbine readings filtered by turbine id and date range.
-- React app that plots a power curve using Recharts. It includes a turbine switcher and a date range picker.
-
-## How to run
-
-### Backend
-
+Step 2. Start MongoDB
 
 cd backend
 docker compose up -d
 
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+* MongoDB runs at `mongodb://root:example@localhost:27017`
+---
 
-# load jsonplaceholder data
+Step 3. Set Up Backend
+
+cd backend
+python -m venv .venv
+source .venv/bin/activate   # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+Run the API:
+
+uvicorn app:app --reload --host 0.0.0.0 --port 8000
+
+Docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+---
+
+Step 4. Load Data
+
+JSONPlaceholder sample data
+
 python etl_jsonplaceholder.py
 
-# load turbine CSVs, use local paths or URLs
-python load_turbines.py --files /path/to/Turbine1.csv /path/to/Turbine2.csv
-# or with a fixed turbine id if the file has no id column
-python load_turbines.py --files /path/to/file.csv --turbine T1
+Turbine CSVs (local or URL)
 
-# run API
-bash run.sh
-```
+# Load one or more CSVs
+python load_turbines.py --files ./data/T1.csv ./data/T2.csv
 
-The API listens on `http://localhost:8000`.
+# or from URLs
+python load_turbines.py --files https://example.com/T1.csv
 
-### Frontend
+# If turbine_id is missing in CSV:
+python load_turbines.py --files ./data/T1.csv --turbine T1
+
+CSV format:
+timestamp,wind_speed,power,turbine_id
+2024-01-01T00:00:00Z,3.2,15.5,T1
+---
+
+Step 5. Run Frontend
 
 cd frontend
 npm install
 npm run dev
-```
 
-Open the app at the printed dev URL. The chart will request data from the FastAPI. You can adjust the date range and turbine id to see the changes.
+Visit: [http://localhost:5173](http://localhost:5173)
+---
 
-## Notes
+## API Quick Test
 
-- I kept the FastAPI surface small and readable, with compact queries and indexed fields.
-- The turbine loader accepts both file paths and URLs, normalizes columns from common aliases, and creates a stable schema:
-  - `turbine_id` as string
-  - `ts` as a real datetime
-  - `wind_speed` as float
-  - `power` as float
-- The React app favors a simple layout, fast feedback, and a clean scatter plot that highlights the shape of the power curve without extra chrome.
+curl http://localhost:8000/health
+curl "http://localhost:8000/turbines?tid=T1&limit=5"
+
+This will:
+1. Start MongoDB
+2. Run FastAPI
+3. Load JSONPlaceholder + turbine CSV data
+4. Launch a React UI to visualize it
+---
